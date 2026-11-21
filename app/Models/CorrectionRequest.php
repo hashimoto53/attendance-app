@@ -53,11 +53,19 @@ class CorrectionRequest extends Model
     }
 
     /**
+     * 修正申請は複数の申請休憩を持つ。
+     */
+    public function correctionRequestRests(): HasMany
+    {
+        return $this->hasMany(CorrectionRequestRest::class);
+    }
+
+    /**
      * 修正申請に含まれる休憩の変更案。
      */
     public function proposedRests(): HasMany
     {
-        return $this->hasMany(CorrectionRequestRest::class)->orderBy('id');
+        return $this->correctionRequestRests()->orderBy('id');
     }
 
     /**

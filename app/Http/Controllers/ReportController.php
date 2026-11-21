@@ -26,17 +26,13 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
-        $endMonth = $this->resolveMonth($request->query('date'));
-        $trendEndMonth = Carbon::now('Asia/Tokyo')->startOfMonth();
+        $endMonth = $this->resolveMonth($request->query('month', $request->query('date')));
         /** @var User $user */
         $user = Auth::user();
 
         $daily = $this->dailyRecords($user, $endMonth);
-        $trendDaily = $trendEndMonth->equalTo($endMonth)
-            ? $daily
-            : $this->dailyRecords($user, $trendEndMonth);
-        $months = $this->monthKeys($trendEndMonth);
-        $byMonth = $trendDaily->groupBy('month');
+        $months = $this->monthKeys($endMonth);
+        $byMonth = $daily->groupBy('month');
 
         $monthlyTrend = $months->map(function (string $month) use ($byMonth): array {
             $rows = $byMonth->get($month, collect());

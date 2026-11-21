@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('correction_request_rests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('correction_request_id')->constrained()->cascadeOnDelete();
-            $table->time('start_time');
-            $table->time('end_time');
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
             $table->timestamps();
         });
     }
