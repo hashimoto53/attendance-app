@@ -22,7 +22,7 @@ class AttendanceRecordController extends Controller
         $perPage = (int) ($request->validated('per_page') ?? 20);
 
         $records = Attendance::query()
-            ->with(['user', 'rests'])
+            ->with(['user', 'breaks', 'attendanceCorrectRequests'])
             ->when($request->filled('user_id'), function ($query) use ($request): void {
                 $query->where('user_id', $request->integer('user_id'));
             })
@@ -44,7 +44,7 @@ class AttendanceRecordController extends Controller
      */
     public function show(Attendance $attendanceRecord): AttendanceRecordResource
     {
-        $attendanceRecord->load(['user', 'breaks', 'applications']);
+        $attendanceRecord->load(['user', 'breaks', 'applications', 'attendanceCorrectRequests']);
 
         return new AttendanceRecordResource($attendanceRecord);
     }
@@ -66,7 +66,7 @@ class AttendanceRecordController extends Controller
                 : Attendance::STATUS_CLOCKED_OUT,
         ]);
 
-        $attendance->load(['user', 'breaks']);
+        $attendance->load(['user', 'breaks', 'attendanceCorrectRequests']);
 
         return (new AttendanceRecordResource($attendance))
             ->response()
@@ -103,7 +103,7 @@ class AttendanceRecordController extends Controller
         }
 
         $attendanceRecord->update($attributes);
-        $attendanceRecord->load(['user', 'breaks']);
+        $attendanceRecord->load(['user', 'breaks', 'attendanceCorrectRequests']);
 
         return new AttendanceRecordResource($attendanceRecord);
     }

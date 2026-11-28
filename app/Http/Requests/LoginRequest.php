@@ -14,6 +14,7 @@ class LoginRequest extends FortifyLoginRequest
         return [
             'email.required' => 'メールアドレスを入力してください',
             'password.required' => 'パスワードを入力してください',
+            'email.failed' => 'ログイン情報が登録されていません',
         ];
     }
 }

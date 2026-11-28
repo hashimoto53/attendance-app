@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Admin\AdminAttendanceController;
+use App\Http\Controllers\Admin\AdminLoginController;
 use App\Http\Controllers\CorrectionRequestController;
 use App\Http\Controllers\ReportController;
 
@@ -15,6 +16,12 @@ use App\Http\Controllers\ReportController;
 // 未ログイン時のリダイレクト（トップページアクセス時）
 Route::get('/', function () {
     return redirect('/login');
+});
+
+// PG07: 管理者ログイン（一般ユーザーの /login とは別）
+Route::middleware('guest')->group(function () {
+    Route::get('/admin/login', [AdminLoginController::class, 'create'])->name('admin.login');
+    Route::post('/admin/login', [AdminLoginController::class, 'store']);
 });
 
 // ==========================================

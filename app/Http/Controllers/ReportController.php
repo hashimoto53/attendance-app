@@ -109,7 +109,7 @@ class ReportController extends Controller
         $start = $endMonth->copy()->subMonthsNoOverflow(5)->startOfMonth();
 
         return $user->attendances()
-            ->with('rests')
+            ->with(['user', 'breaks', 'rests', 'attendanceCorrectRequests'])
             ->whereDate('date', '>=', $start->toDateString())
             ->whereDate('date', '<=', $endMonth->copy()->endOfMonth()->toDateString())
             ->get()

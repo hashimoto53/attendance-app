@@ -49,7 +49,7 @@ class AttendanceController extends Controller
 
         $attendances = $this->user()
             ->attendances()
-            ->with('rests')
+            ->with(Attendance::listRelations())
             ->whereYear('date', $date->year)
             ->whereMonth('date', $date->month)
             ->orderBy('id')
@@ -261,6 +261,7 @@ class AttendanceController extends Controller
     {
         return $this->user()
             ->attendances()
+            ->with(Attendance::listRelations())
             ->with([
                 'rests' => function ($query): void {
                     $query->orderBy('id');

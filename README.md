@@ -11,17 +11,40 @@
 - Mailpit
 - phpMyAdmin
 
-Docker が起動していることを前提に、以降のコマンドはプロジェクト直下で実行します。
-
 ## 開発環境の構築手順
 
-1. 環境ファイルを用意します。
+Docker が起動している状態で、次の順に実行します。
+
+1. リポジトリをクローンし、プロジェクト直下へ移動します。
+
+```bash
+git clone <リポジトリURL>
+cd attendance-app
+```
+
+2. `.env` を作成し、データベースとメールの接続先を確認します。Sail では `.env.example` の次の値のまま使えます。
 
 ```bash
 cp .env.example .env
 ```
 
-2. Sail を含めて依存パッケージをインストールします。
+| 項目 | 値 |
+| --- | --- |
+| DB_CONNECTION | mysql |
+| DB_HOST | mysql |
+| DB_PORT | 3306 |
+| DB_DATABASE | laravel |
+| DB_USERNAME | sail |
+| DB_PASSWORD | password |
+| MAIL_MAILER | smtp |
+| MAIL_HOST | mailpit |
+| MAIL_PORT | 1025 |
+| MAIL_USERNAME | null |
+| MAIL_PASSWORD | null |
+| MAIL_ENCRYPTION | null |
+| MAIL_FROM_ADDRESS | hello@example.com |
+
+3. Sail を使うため、依存パッケージをインストールしてからコンテナを起動します。
 
 ```bash
 docker run --rm \
@@ -30,11 +53,7 @@ docker run --rm \
   -w /var/www/html \
   laravelsail/php82-composer:latest \
   composer install
-```
 
-3. コンテナを起動します。
-
-```bash
 ./vendor/bin/sail up -d
 ```
 
@@ -44,39 +63,38 @@ docker run --rm \
 ./vendor/bin/sail artisan key:generate
 ```
 
-5. データベースを作り直し、テスト用データを投入します。
+5. マイグレーションを実行し、テスト用データを投入します。
 
 ```bash
-./vendor/bin/sail artisan migrate:fresh --seed
+./vendor/bin/sail artisan migrate --seed
 ```
 
 6. フロントエンドの依存パッケージを入れ、開発サーバーを起動します。`npm run dev` は起動したままにします。
 
 ```bash
-./vendor/bin/sail npm install
-./vendor/bin/sail npm run dev
+./vendor/bin/sail npm install && ./vendor/bin/sail npm run dev
 ```
 
-新規会員登録をした一般ユーザーは、メール認証が終わるまで `/verify-email` に誘導されます。認証メールは Mailpit で確認できます。シーダーで作るユーザーは認証済みです。
-
-## テスト用ログインアカウント
-
-パスワードはいずれも `password` です。
-
-| 区分 | メールアドレス | パスワード |
-| --- | --- | --- |
-| 一般ユーザー1 | user1@example.com | password |
-| 一般ユーザー2 | user2@example.com | password |
-| 管理者ユーザー | user3@example.com | password |
-
-- 一般ユーザー（user1 / user2）でログインすると、勤怠打刻画面（`/attendance`）に遷移します。
-- 管理者（user3）でログインすると、勤怠一覧（`/admin/attendance/list`）に遷移します。
-
-## アクセスURL
+7. ブラウザで次の URL を開きます。
 
 - Webアプリ: http://localhost
 - phpMyAdmin: http://localhost:8080
 - Mailpit: http://localhost:8025
+
+新規会員登録をした一般ユーザーは、メール認証が終わるまで `/verify-email` に誘導されます。認証メールは Mailpit で確認できます。シーダーで作るユーザーは認証済みです。
+
+## ログイン情報
+
+シーダー実行後、次のアカウントでログインできます。パスワードはいずれも `password` です。
+
+| 区分 | メールアドレス | パスワード | role |
+| --- | --- | --- | --- |
+| 一般ユーザー1 | user1@example.com | password | 1 |
+| 一般ユーザー2 | user2@example.com | password | 1 |
+| 管理者ユーザー | user3@example.com | password | 2 |
+
+- 一般ユーザー（user1 / user2）でログインすると、勤怠打刻画面（`/attendance`）に遷移します。
+- 管理者ユーザー（user3、role = 2）でログインすると、勤怠一覧（`/admin/attendance/list`）に遷移します。
 
 ## テスト実行コマンド
 

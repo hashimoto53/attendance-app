@@ -121,6 +121,35 @@ class AuthenticationTest extends TestCase
             ->assertRedirect('/admin/attendance/list');
     }
 
+    public function test_admin_login_screen_is_separate_from_the_general_login(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('管理者ログイン');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('管理者ログインする');
+    }
+
+    public function test_admin_can_log_in_from_the_admin_login_screen(): void
+    {
+        $admin = User::factory()->create(['role' => 2]);
+
+        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect('/admin/attendance/list');
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_general_user_cannot_log_in_from_the_admin_login_screen(): void
+    {
+        $user = User::factory()->create(['role' => 1]);
+
+        $this->post('/admin/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'ログイン情報が登録されていません']);
+        $this->assertGuest();
+    }
+
     /**
      * @param  array<string, string>  $overrides
      * @return array<string, string>

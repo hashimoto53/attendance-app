@@ -25,7 +25,7 @@ class CorrectionRequestController extends Controller
 
         if ((int) $user->role === self::ROLE_ADMIN) {
             $applications = CorrectionRequest::query()
-                ->with(['user', 'attendance'])
+                ->with(['user', 'attendance.user', 'attendance.breaks', 'attendance.attendanceCorrectRequests'])
                 ->orderByDesc('id')
                 ->get();
 
@@ -35,7 +35,7 @@ class CorrectionRequestController extends Controller
         }
 
         $formattedApplications = $user->correctionRequests()
-            ->with('attendance')
+            ->with(['attendance.user', 'attendance.breaks', 'attendance.attendanceCorrectRequests'])
             ->orderByDesc('id')
             ->get()
             ->map(function (CorrectionRequest $correctionRequest): array {
@@ -110,7 +110,14 @@ class CorrectionRequestController extends Controller
     private function findRequest(int $id): CorrectionRequest
     {
         return CorrectionRequest::query()
-            ->with(['user', 'attendance.rests', 'proposedRests'])
+            ->with([
+                'user',
+                'attendance.user',
+                'attendance.breaks',
+                'attendance.rests',
+                'attendance.attendanceCorrectRequests',
+                'proposedRests',
+            ])
             ->findOrFail($id);
     }
 

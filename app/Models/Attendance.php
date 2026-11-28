@@ -93,4 +93,22 @@ class Attendance extends Model
     {
         return $this->hasMany(CorrectionRequest::class, 'attendance_id', 'id');
     }
+
+    /**
+     * 勤怠に紐づく修正申請。
+     */
+    public function attendanceCorrectRequests(): HasMany
+    {
+        return $this->hasMany(CorrectionRequest::class, 'attendance_id', 'id');
+    }
+
+    /**
+     * 一覧・詳細で使う関連をまとめて読み込む。
+     *
+     * @return list<string>
+     */
+    public static function listRelations(): array
+    {
+        return ['user', 'breaks', 'rests', 'attendanceCorrectRequests'];
+    }
 }

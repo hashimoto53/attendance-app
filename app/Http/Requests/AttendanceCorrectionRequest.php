@@ -36,6 +36,11 @@ class AttendanceCorrectionRequest extends FormRequest
         return [
             'new_clock_in.required' => '出勤時間もしくは退勤時間が不適切な値です',
             'new_clock_out.required' => '出勤時間もしくは退勤時間が不適切な値です',
+            'new_clock_in.invalid' => '出勤時間もしくは退勤時間が不適切な値です',
+            'new_clock_out.invalid' => '出勤時間もしくは退勤時間が不適切な値です',
+            'new_break_in.invalid' => '休憩時間が不適切な値です',
+            'new_break_out.invalid' => '休憩時間もしくは退勤時間が不適切な値です',
+            'new_break_out.order' => '休憩時間が不適切な値です',
             'comment.required' => '備考を記入してください',
             'comment.max' => '備考は255文字以内で入力してください',
         ];
@@ -55,15 +60,15 @@ class AttendanceCorrectionRequest extends FormRequest
         $clockOut = $this->toMinutes($this->input('new_clock_out'));
 
         if ($this->filled('new_clock_in') && $clockIn === null) {
-            $validator->errors()->add('new_clock_in', '出勤時間もしくは退勤時間が不適切な値です');
+            $validator->errors()->add('new_clock_in', $this->messages()['new_clock_in.invalid']);
         }
 
         if ($this->filled('new_clock_out') && $clockOut === null) {
-            $validator->errors()->add('new_clock_out', '出勤時間もしくは退勤時間が不適切な値です');
+            $validator->errors()->add('new_clock_out', $this->messages()['new_clock_out.invalid']);
         }
 
         if ($clockIn !== null && $clockOut !== null && $clockIn >= $clockOut) {
-            $validator->errors()->add('new_clock_in', '出勤時間もしくは退勤時間が不適切な値です');
+            $validator->errors()->add('new_clock_in', $this->messages()['new_clock_in.invalid']);
         }
     }
 
@@ -94,13 +99,13 @@ class AttendanceCorrectionRequest extends FormRequest
             $end = $this->toMinutes($endRaw);
 
             if (! $startFilled || $start === null || ($clockIn !== null && $start < $clockIn) || ($clockOut !== null && $start > $clockOut)) {
-                $validator->errors()->add('new_break_in.'.$index, '休憩時間が不適切な値です');
+                $validator->errors()->add('new_break_in.'.$index, $this->messages()['new_break_in.invalid']);
             }
 
             if (! $endFilled || $end === null || ($clockOut !== null && $end > $clockOut)) {
-                $validator->errors()->add('new_break_out.'.$index, '休憩時間もしくは退勤時間が不適切な値です');
+                $validator->errors()->add('new_break_out.'.$index, $this->messages()['new_break_out.invalid']);
             } elseif ($start !== null && $end < $start) {
-                $validator->errors()->add('new_break_out.'.$index, '休憩時間が不適切な値です');
+                $validator->errors()->add('new_break_out.'.$index, $this->messages()['new_break_out.order']);
             }
         }
     }

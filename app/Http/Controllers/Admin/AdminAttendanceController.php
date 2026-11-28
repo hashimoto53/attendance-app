@@ -25,7 +25,7 @@ class AdminAttendanceController extends Controller
         $date = $this->resolveDate($request->query('date'));
 
         $attendanceRecords = Attendance::query()
-            ->with('rests')
+            ->with(Attendance::listRelations())
             ->where('date', $date->toDateString())
             ->orderBy('user_id')
             ->get()
@@ -35,10 +35,13 @@ class AdminAttendanceController extends Controller
                 $attendance->setAttribute('total_time', $this->formatDuration($this->workMinutes($attendance, $breakMinutes)));
             });
 
-        $users = User::query()
-            ->whereIn('id', $attendanceRecords->pluck('user_id')->unique()->all())
-            ->orderBy('id')
-            ->get();
+        $users = $attendanceRecords
+            ->map(function (Attendance $attendance): User {
+                return $attendance->user;
+            })
+            ->unique('id')
+            ->sortBy('id')
+            ->values();
 
         return view('admin.admin-attendance-list', [
             'date' => $date,
@@ -187,7 +190,7 @@ class AdminAttendanceController extends Controller
     private function monthlyAttendanceRows(User $user, Carbon $date): Collection
     {
         $attendances = $user->attendances()
-            ->with('rests')
+            ->with(Attendance::listRelations())
             ->whereYear('date', $date->year)
             ->whereMonth('date', $date->month)
             ->orderBy('id')
@@ -219,8 +222,8 @@ class AdminAttendanceController extends Controller
     private function findAttendance(int $id): Attendance
     {
         return Attendance::query()
+            ->with(Attendance::listRelations())
             ->with([
-                'user',
                 'rests' => function ($query): void {
                     $query->orderBy('id');
                 },
